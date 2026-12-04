@@ -1,0 +1,19 @@
+{
+  "run_dir": "/workspace/results/runs/20261204-102328-76773",
+  "dep_url": "http://127.0.0.1:41593",
+  "shaper_url": "http://127.0.0.1:37515",
+  "load_url": "http://127.0.0.1:37317",
+  "relay_url": "http://127.0.0.1:34739",
+  "pids": {
+    "dep": 76774,
+    "shaper": 76777,
+    "load": 76781,
+    "relay": 76825
+  },
+  "ports": {
+    "dep": 41593,
+    "shaper": 37515,
+    "load": 37317,
+    "relay": 34739
+  }
+}

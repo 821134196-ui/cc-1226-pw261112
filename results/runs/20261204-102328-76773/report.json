@@ -1,0 +1,1708 @@
+{
+  "generated_at": "2026-12-04T10:23:28",
+  "plan": "local-shared-point-parallel-vs-pointwise",
+  "quick": false,
+  "run_dir": "/workspace/results/runs/20261204-102328-76773",
+  "phases": {
+    "shared_check": {
+      "mode": "shared-check",
+      "session_id": "drill-20261204-102328-shared",
+      "plan": "local-shared-point-parallel-vs-pointwise",
+      "quick": false,
+      "started_epoch_ms": 1796351009350,
+      "events": [
+        {
+          "t_offset_ms": 1509,
+          "type": "baseline_measured",
+          "point": "p.orders",
+          "baseline_rps": 177.9
+        },
+        {
+          "t_offset_ms": 1510,
+          "type": "lease_acquired",
+          "stage": "A",
+          "effective": {
+            "point": "p.orders",
+            "rate_rps": 80.0,
+            "burst": 16,
+            "delay_ms": 0.0,
+            "lease_ids": [
+              "drill-20261204-102328-shared-shared-A"
+            ]
+          }
+        },
+        {
+          "t_offset_ms": 4715,
+          "type": "stage_a_measured",
+          "measured_rps": 79.93,
+          "state": {
+            "point": "p.orders",
+            "rate_rps": 80.0,
+            "burst": 16,
+            "delay_ms": 0.0,
+            "lease_ids": [
+              "drill-20261204-102328-shared-shared-A"
+            ]
+          }
+        },
+        {
+          "t_offset_ms": 4715,
+          "type": "lease_acquired",
+          "stage": "B",
+          "effective": {
+            "point": "p.orders",
+            "rate_rps": 30.0,
+            "burst": 6,
+            "delay_ms": 80.0,
+            "lease_ids": [
+              "drill-20261204-102328-shared-shared-A",
+              "drill-20261204-102328-shared-shared-B"
+            ]
+          }
+        },
+        {
+          "t_offset_ms": 7920,
+          "type": "stage_b_measured",
+          "measured_rps": 29.98,
+          "state": {
+            "point": "p.orders",
+            "rate_rps": 30.0,
+            "burst": 6,
+            "delay_ms": 80.0,
+            "lease_ids": [
+              "drill-20261204-102328-shared-shared-A",
+              "drill-20261204-102328-shared-shared-B"
+            ]
+          }
+        },
+        {
+          "t_offset_ms": 11124,
+          "type": "after_release_A",
+          "released_effective": {
+            "point": "p.orders",
+            "rate_rps": 30.0,
+            "burst": 6,
+            "delay_ms": 80.0,
+            "lease_ids": [
+              "drill-20261204-102328-shared-shared-B"
+            ]
+          },
+          "measured_rps": 29.98,
+          "state": {
+            "effective": {
+              "point": "p.orders",
+              "rate_rps": 30.0,
+              "burst": 6,
+              "delay_ms": 80.0,
+              "lease_ids": [
+                "drill-20261204-102328-shared-shared-B"
+              ]
+            },
+            "lease_count": 1,
+            "leases": [
+              {
+                "lease_id": "drill-20261204-102328-shared-shared-B",
+                "owner": "drill-20261204-102328-shared",
+                "step_id": "shared-B",
+                "point": "p.orders",
+                "rate_rps": 30.0,
+                "burst": 6,
+                "delay_ms": 80.0,
+                "created_epoch_ms": 1796351014064,
+                "ttl_ms": null,
+                "expires_epoch_ms": null
+              }
+            ]
+          }
+        },
+        {
+          "t_offset_ms": 14329,
+          "type": "after_release_B",
+          "released_effective": null,
+          "measured_rps": 179.86,
+          "state": {
+            "effective": null,
+            "lease_count": 0,
+            "leases": []
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "A 单独限速生效(真实流量被压到 A 速率附近)",
+          "passed": true,
+          "detail": {
+            "configured": 80.0,
+            "measured_rps": 79.93
+          }
+        },
+        {
+          "name": "A+B 共享点调和为最严 B(rate=min, delay=max)",
+          "passed": true,
+          "detail": {
+            "effective": {
+              "point": "p.orders",
+              "rate_rps": 30.0,
+              "burst": 6,
+              "delay_ms": 80.0,
+              "lease_ids": [
+                "drill-20261204-102328-shared-shared-A",
+                "drill-20261204-102328-shared-shared-B"
+              ]
+            },
+            "measured_rps": 29.98
+          }
+        },
+        {
+          "name": "撤回情景 A 后, 共享点未被清空: B 的租约与 30rps 限制仍生效",
+          "passed": true,
+          "detail": {
+            "lease_count": 1,
+            "effective": {
+              "point": "p.orders",
+              "rate_rps": 30.0,
+              "burst": 6,
+              "delay_ms": 80.0,
+              "lease_ids": [
+                "drill-20261204-102328-shared-shared-B"
+              ]
+            },
+            "measured_rps": 29.98
+          }
+        },
+        {
+          "name": "撤回最后一个情景 B 后, 限速点彻底释放且真实流量回到基线",
+          "passed": true,
+          "detail": {
+            "base_rps": 177.9,
+            "after_b_rps": 179.86,
+            "state": {
+              "effective": null,
+              "lease_count": 0,
+              "leases": []
+            }
+          }
+        }
+      ],
+      "ok": true,
+      "shared_check": {
+        "point": "p.orders",
+        "baseline_rps": 177.9,
+        "stages": {
+          "A_only": {
+            "configured_rate": 80.0,
+            "measured_rps": 79.93,
+            "counters": {
+              "requests": 160,
+              "forwarded": 160,
+              "throttled": 0,
+              "slow_forwarded": 24,
+              "upstream_errors": 0
+            }
+          },
+          "A_plus_B": {
+            "effective_rate": 30.0,
+            "effective_delay_ms": 80.0,
+            "measured_rps": 29.98,
+            "counters": {
+              "requests": 62,
+              "forwarded": 60,
+              "throttled": 2,
+              "slow_forwarded": 49,
+              "upstream_errors": 0
+            }
+          },
+          "after_release_A": {
+            "remaining_lease": "drill-20261204-102328-shared-shared-B",
+            "effective_rate": 30.0,
+            "measured_rps": 29.98,
+            "counters": {
+              "requests": 61,
+              "forwarded": 60,
+              "throttled": 1,
+              "slow_forwarded": 43,
+              "upstream_errors": 0
+            }
+          },
+          "after_release_B": {
+            "measured_rps": 179.86,
+            "counters": {
+              "requests": 360,
+              "forwarded": 360,
+              "throttled": 0,
+              "slow_forwarded": 0,
+              "upstream_errors": 0
+            }
+          }
+        },
+        "refcount_invariant_held": true
+      },
+      "finished_epoch_ms": 1796351023681,
+      "_process_returncode": 0
+    },
+    "parallel": {
+      "mode": "parallel",
+      "session_id": "drill-20261204-102328-parallel",
+      "plan": "local-shared-point-parallel-vs-pointwise",
+      "quick": false,
+      "started_epoch_ms": 1796351024685,
+      "events": [
+        {
+          "t_offset_ms": 2512,
+          "type": "baseline",
+          "baseline": {
+            "p.orders": {
+              "rps": 178.58,
+              "latency_p50_ms": 2.988,
+              "latency_p95_ms": 4.464,
+              "window_s": 2.503
+            },
+            "p.catalog": {
+              "rps": 118.65,
+              "latency_p50_ms": 3.095,
+              "latency_p95_ms": 4.941,
+              "window_s": 2.503
+            },
+            "p.search": {
+              "rps": 100.67,
+              "latency_p50_ms": 2.856,
+              "latency_p95_ms": 4.262,
+              "window_s": 2.503
+            }
+          }
+        },
+        {
+          "t_offset_ms": 2513,
+          "type": "signal_delay_configured",
+          "delay_ms": 1500.0
+        },
+        {
+          "t_offset_ms": 2514,
+          "type": "inject_start",
+          "mode": "parallel"
+        },
+        {
+          "t_offset_ms": 2517,
+          "type": "lease_acquired_parallel",
+          "injection": "inj-A",
+          "point": "p.orders",
+          "acquire_call_ms": 2.41,
+          "effective": {
+            "point": "p.orders",
+            "rate_rps": 70.0,
+            "burst": 16,
+            "delay_ms": 0.0,
+            "lease_ids": [
+              "drill-20261204-102328-parallel-inj-A"
+            ]
+          }
+        },
+        {
+          "t_offset_ms": 2517,
+          "type": "lease_acquired_parallel",
+          "injection": "inj-B",
+          "point": "p.orders",
+          "acquire_call_ms": 2.03,
+          "effective": {
+            "point": "p.orders",
+            "rate_rps": 30.0,
+            "burst": 6,
+            "delay_ms": 80.0,
+            "lease_ids": [
+              "drill-20261204-102328-parallel-inj-A",
+              "drill-20261204-102328-parallel-inj-B"
+            ]
+          }
+        },
+        {
+          "t_offset_ms": 2517,
+          "type": "lease_acquired_parallel",
+          "injection": "inj-D",
+          "point": "p.search",
+          "acquire_call_ms": 1.39,
+          "effective": {
+            "point": "p.search",
+            "rate_rps": 20.0,
+            "burst": 4,
+            "delay_ms": 120.0,
+            "lease_ids": [
+              "drill-20261204-102328-parallel-inj-D"
+            ]
+          }
+        },
+        {
+          "t_offset_ms": 2518,
+          "type": "lease_acquired_parallel",
+          "injection": "inj-C",
+          "point": "p.catalog",
+          "acquire_call_ms": 2.67,
+          "effective": {
+            "point": "p.catalog",
+            "rate_rps": 45.0,
+            "burst": 10,
+            "delay_ms": 0.0,
+            "lease_ids": [
+              "drill-20261204-102328-parallel-inj-C"
+            ]
+          }
+        },
+        {
+          "t_offset_ms": 2518,
+          "type": "inject_full",
+          "inject_span_ms": 4.5
+        },
+        {
+          "t_offset_ms": 2918,
+          "type": "protect_signal_emitted",
+          "point": "p.orders",
+          "signal_id": "drill-20261204-102328-parallel-protect-p.orders-1",
+          "emit_epoch_ms": 1796351027603,
+          "rps_at_emit": 29.84,
+          "ratio_at_emit": 0.167,
+          "ack": {
+            "ok": true,
+            "signal_id": "drill-20261204-102328-parallel-protect-p.orders-1",
+            "scheduled_delay_ms": 1500.0,
+            "recv_epoch_ms": 1796351027603
+          }
+        },
+        {
+          "t_offset_ms": 2919,
+          "type": "protect_signal_emitted",
+          "point": "p.search",
+          "signal_id": "drill-20261204-102328-parallel-protect-p.search-2",
+          "emit_epoch_ms": 1796351027604,
+          "rps_at_emit": 24.87,
+          "ratio_at_emit": 0.247,
+          "ack": {
+            "ok": true,
+            "signal_id": "drill-20261204-102328-parallel-protect-p.search-2",
+            "scheduled_delay_ms": 1500.0,
+            "recv_epoch_ms": 1796351027604
+          }
+        },
+        {
+          "t_offset_ms": 3121,
+          "type": "protect_signal_emitted",
+          "point": "p.catalog",
+          "signal_id": "drill-20261204-102328-parallel-protect-p.catalog-3",
+          "emit_epoch_ms": 1796351027806,
+          "rps_at_emit": 44.38,
+          "ratio_at_emit": 0.374,
+          "ack": {
+            "ok": true,
+            "signal_id": "drill-20261204-102328-parallel-protect-p.catalog-3",
+            "scheduled_delay_ms": 1500.0,
+            "recv_epoch_ms": 1796351027806
+          }
+        },
+        {
+          "t_offset_ms": 11518,
+          "type": "stop_command",
+          "offset_ms": 11518
+        }
+      ],
+      "checks": [],
+      "ok": true,
+      "campaign": {
+        "mode": "parallel",
+        "injection_strategy": "all-concurrent",
+        "timing_ms": {
+          "inject_span": 4.5,
+          "inject_to_stop": 9004.7,
+          "stop_to_control_clear": 8.1,
+          "stop_to_traffic_recover": 412.4,
+          "recovery_waited_s": 0.402,
+          "monitor_coverage_s": 9.0
+        },
+        "blast_radius": {
+          "peak_constrained_points": 3,
+          "distinct_points": 3,
+          "point_seconds": 27.02,
+          "affected_requests": 113,
+          "goodput_deficit_area_req_s": 3362.6,
+          "goodput_deficit_per_s": 373.6,
+          "peak_goodput_drop_pct": 100.0,
+          "per_point": {
+            "p.orders": {
+              "requests_total": 588,
+              "forwarded": 588,
+              "throttled_429": 0,
+              "slow_forwarded": 43,
+              "upstream_errors": 0,
+              "affected_requests": 43,
+              "latency_p95_ms_final": 165.626
+            },
+            "p.catalog": {
+              "requests_total": 457,
+              "forwarded": 460,
+              "throttled_429": 1,
+              "slow_forwarded": 26,
+              "upstream_errors": 0,
+              "affected_requests": 27,
+              "latency_p95_ms_final": 132.667
+            },
+            "p.search": {
+              "requests_total": 336,
+              "forwarded": 336,
+              "throttled_429": 0,
+              "slow_forwarded": 43,
+              "upstream_errors": 0,
+              "affected_requests": 43,
+              "latency_p95_ms_final": 199.165
+            }
+          }
+        },
+        "protection": {
+          "signal_delay_configured_ms": 1500.0,
+          "timeline": [
+            {
+              "point": "p.orders",
+              "signal_id": "drill-20261204-102328-parallel-protect-p.orders-1",
+              "emit_epoch_ms": 1796351027603,
+              "relay_recv_epoch_ms": 1796351027603,
+              "relay_forward_start_epoch_ms": 1796351029104,
+              "load_acted_epoch_ms": 1796351029104,
+              "configured_delay_ms": 1500.0,
+              "relay_channel_delay_ms": 1501,
+              "end_to_end_protect_latency_ms": 1501,
+              "relay_error": null
+            },
+            {
+              "point": "p.search",
+              "signal_id": "drill-20261204-102328-parallel-protect-p.search-2",
+              "emit_epoch_ms": 1796351027604,
+              "relay_recv_epoch_ms": 1796351027604,
+              "relay_forward_start_epoch_ms": 1796351029105,
+              "load_acted_epoch_ms": 1796351029105,
+              "configured_delay_ms": 1500.0,
+              "relay_channel_delay_ms": 1501,
+              "end_to_end_protect_latency_ms": 1501,
+              "relay_error": null
+            },
+            {
+              "point": "p.catalog",
+              "signal_id": "drill-20261204-102328-parallel-protect-p.catalog-3",
+              "emit_epoch_ms": 1796351027806,
+              "relay_recv_epoch_ms": 1796351027806,
+              "relay_forward_start_epoch_ms": 1796351029306,
+              "load_acted_epoch_ms": 1796351029307,
+              "configured_delay_ms": 1500.0,
+              "relay_channel_delay_ms": 1500,
+              "end_to_end_protect_latency_ms": 1501,
+              "relay_error": null
+            }
+          ],
+          "total_shed_requests": 2776
+        },
+        "recovery": {
+          "complete": true,
+          "ratios_at_confirm": {
+            "p.orders": 1.004,
+            "p.catalog": 0.965,
+            "p.search": 0.989
+          },
+          "final_lease_count": 0,
+          "final_points": 0
+        },
+        "injections": [
+          {
+            "id": "inj-A",
+            "scenario": "S1-order-core",
+            "point": "p.orders",
+            "requested_rate_rps": 70.0,
+            "requested_delay_ms": 0.0,
+            "effective_after": {
+              "point": "p.orders",
+              "rate_rps": 70.0,
+              "burst": 16,
+              "delay_ms": 0.0,
+              "lease_ids": [
+                "drill-20261204-102328-parallel-inj-A"
+              ]
+            },
+            "acquire_call_ms": 2.41,
+            "release_call_ms": 2.48
+          },
+          {
+            "id": "inj-B",
+            "scenario": "S2-order-shared",
+            "point": "p.orders",
+            "requested_rate_rps": 30.0,
+            "requested_delay_ms": 80.0,
+            "effective_after": {
+              "point": "p.orders",
+              "rate_rps": 30.0,
+              "burst": 6,
+              "delay_ms": 80.0,
+              "lease_ids": [
+                "drill-20261204-102328-parallel-inj-A",
+                "drill-20261204-102328-parallel-inj-B"
+              ]
+            },
+            "acquire_call_ms": 2.03,
+            "release_call_ms": 3.17
+          },
+          {
+            "id": "inj-C",
+            "scenario": "S3-catalog",
+            "point": "p.catalog",
+            "requested_rate_rps": 45.0,
+            "requested_delay_ms": 0.0,
+            "effective_after": {
+              "point": "p.catalog",
+              "rate_rps": 45.0,
+              "burst": 10,
+              "delay_ms": 0.0,
+              "lease_ids": [
+                "drill-20261204-102328-parallel-inj-C"
+              ]
+            },
+            "acquire_call_ms": 2.67,
+            "release_call_ms": 3.32
+          },
+          {
+            "id": "inj-D",
+            "scenario": "S4-search",
+            "point": "p.search",
+            "requested_rate_rps": 20.0,
+            "requested_delay_ms": 120.0,
+            "effective_after": {
+              "point": "p.search",
+              "rate_rps": 20.0,
+              "burst": 4,
+              "delay_ms": 120.0,
+              "lease_ids": [
+                "drill-20261204-102328-parallel-inj-D"
+              ]
+            },
+            "acquire_call_ms": 1.39,
+            "release_call_ms": 2.43
+          }
+        ],
+        "checks": {
+          "control_cleared": {
+            "passed": true,
+            "detail": {
+              "lease_count": 0,
+              "stop_to_control_clear_ms": 8.1
+            }
+          },
+          "traffic_recovered": {
+            "passed": true,
+            "detail": {
+              "stop_to_traffic_recover_ms": 412.4,
+              "recovery_ratios": {
+                "p.orders": 1.004,
+                "p.catalog": 0.965,
+                "p.search": 0.989
+              },
+              "timeout_s": 12.0
+            }
+          },
+          "no_upstream_errors": {
+            "passed": true,
+            "detail": {
+              "p.orders": {
+                "requests_total": 588,
+                "forwarded": 588,
+                "throttled_429": 0,
+                "slow_forwarded": 43,
+                "upstream_errors": 0,
+                "affected_requests": 43,
+                "latency_p95_ms_final": 165.626
+              },
+              "p.catalog": {
+                "requests_total": 457,
+                "forwarded": 460,
+                "throttled_429": 1,
+                "slow_forwarded": 26,
+                "upstream_errors": 0,
+                "affected_requests": 27,
+                "latency_p95_ms_final": 132.667
+              },
+              "p.search": {
+                "requests_total": 336,
+                "forwarded": 336,
+                "throttled_429": 0,
+                "slow_forwarded": 43,
+                "upstream_errors": 0,
+                "affected_requests": 43,
+                "latency_p95_ms_final": 199.165
+              }
+            }
+          }
+        },
+        "monitor_sample_count": 45
+      },
+      "finished_epoch_ms": 1796351036619,
+      "_process_returncode": 0
+    },
+    "sequential": {
+      "mode": "sequential",
+      "session_id": "drill-20261204-102328-sequential",
+      "plan": "local-shared-point-parallel-vs-pointwise",
+      "quick": false,
+      "started_epoch_ms": 1796351037650,
+      "events": [
+        {
+          "t_offset_ms": 2506,
+          "type": "baseline",
+          "baseline": {
+            "p.orders": {
+              "rps": 179.93,
+              "latency_p50_ms": 3.36,
+              "latency_p95_ms": 4.799,
+              "window_s": 2.501
+            },
+            "p.catalog": {
+              "rps": 119.55,
+              "latency_p50_ms": 2.974,
+              "latency_p95_ms": 3.969,
+              "window_s": 2.501
+            },
+            "p.search": {
+              "rps": 99.96,
+              "latency_p50_ms": 2.839,
+              "latency_p95_ms": 3.737,
+              "window_s": 2.501
+            }
+          }
+        },
+        {
+          "t_offset_ms": 2508,
+          "type": "signal_delay_configured",
+          "delay_ms": 1500.0
+        },
+        {
+          "t_offset_ms": 2508,
+          "type": "inject_start",
+          "mode": "sequential"
+        },
+        {
+          "t_offset_ms": 2509,
+          "type": "lease_acquired_sequential",
+          "index": 0,
+          "injection": "inj-A",
+          "point": "p.orders",
+          "offset_ms": 2509,
+          "acquire_call_ms": 0.97,
+          "effective": {
+            "point": "p.orders",
+            "rate_rps": 70.0,
+            "burst": 16,
+            "delay_ms": 0.0,
+            "lease_ids": [
+              "drill-20261204-102328-sequential-inj-A"
+            ]
+          }
+        },
+        {
+          "t_offset_ms": 3113,
+          "type": "protect_signal_emitted",
+          "point": "p.orders",
+          "signal_id": "drill-20261204-102328-sequential-protect-p.orders-1",
+          "emit_epoch_ms": 1796351040760,
+          "rps_at_emit": 69.69,
+          "ratio_at_emit": 0.387,
+          "ack": {
+            "ok": true,
+            "signal_id": "drill-20261204-102328-sequential-protect-p.orders-1",
+            "scheduled_delay_ms": 1500.0,
+            "recv_epoch_ms": 1796351040760
+          }
+        },
+        {
+          "t_offset_ms": 3410,
+          "type": "lease_acquired_sequential",
+          "index": 1,
+          "injection": "inj-B",
+          "point": "p.orders",
+          "offset_ms": 3410,
+          "acquire_call_ms": 0.92,
+          "effective": {
+            "point": "p.orders",
+            "rate_rps": 30.0,
+            "burst": 6,
+            "delay_ms": 80.0,
+            "lease_ids": [
+              "drill-20261204-102328-sequential-inj-A",
+              "drill-20261204-102328-sequential-inj-B"
+            ]
+          }
+        },
+        {
+          "t_offset_ms": 4311,
+          "type": "lease_acquired_sequential",
+          "index": 2,
+          "injection": "inj-C",
+          "point": "p.catalog",
+          "offset_ms": 4311,
+          "acquire_call_ms": 0.72,
+          "effective": {
+            "point": "p.catalog",
+            "rate_rps": 45.0,
+            "burst": 10,
+            "delay_ms": 0.0,
+            "lease_ids": [
+              "drill-20261204-102328-sequential-inj-C"
+            ]
+          }
+        },
+        {
+          "t_offset_ms": 4924,
+          "type": "protect_signal_emitted",
+          "point": "p.catalog",
+          "signal_id": "drill-20261204-102328-sequential-protect-p.catalog-2",
+          "emit_epoch_ms": 1796351042570,
+          "rps_at_emit": 44.78,
+          "ratio_at_emit": 0.375,
+          "ack": {
+            "ok": true,
+            "signal_id": "drill-20261204-102328-sequential-protect-p.catalog-2",
+            "scheduled_delay_ms": 1500.0,
+            "recv_epoch_ms": 1796351042570
+          }
+        },
+        {
+          "t_offset_ms": 5212,
+          "type": "lease_acquired_sequential",
+          "index": 3,
+          "injection": "inj-D",
+          "point": "p.search",
+          "offset_ms": 5212,
+          "acquire_call_ms": 0.77,
+          "effective": {
+            "point": "p.search",
+            "rate_rps": 20.0,
+            "burst": 4,
+            "delay_ms": 120.0,
+            "lease_ids": [
+              "drill-20261204-102328-sequential-inj-D"
+            ]
+          }
+        },
+        {
+          "t_offset_ms": 5212,
+          "type": "inject_full",
+          "inject_span_ms": 2703.8
+        },
+        {
+          "t_offset_ms": 5528,
+          "type": "protect_signal_emitted",
+          "point": "p.search",
+          "signal_id": "drill-20261204-102328-sequential-protect-p.search-3",
+          "emit_epoch_ms": 1796351043174,
+          "rps_at_emit": 34.79,
+          "ratio_at_emit": 0.348,
+          "ack": {
+            "ok": true,
+            "signal_id": "drill-20261204-102328-sequential-protect-p.search-3",
+            "scheduled_delay_ms": 1500.0,
+            "recv_epoch_ms": 1796351043175
+          }
+        },
+        {
+          "t_offset_ms": 14212,
+          "type": "stop_command",
+          "offset_ms": 14212
+        }
+      ],
+      "checks": [],
+      "ok": true,
+      "campaign": {
+        "mode": "sequential",
+        "injection_strategy": "staggered-item-by-item",
+        "timing_ms": {
+          "inject_span": 2703.8,
+          "inject_to_stop": 11704.1,
+          "stop_to_control_clear": 6.8,
+          "stop_to_traffic_recover": 411.8,
+          "recovery_waited_s": 0.402,
+          "monitor_coverage_s": 11.8
+        },
+        "blast_radius": {
+          "peak_constrained_points": 3,
+          "distinct_points": 3,
+          "point_seconds": 30.62,
+          "affected_requests": 112,
+          "goodput_deficit_area_req_s": 3970.6,
+          "goodput_deficit_per_s": 336.5,
+          "peak_goodput_drop_pct": 100.0,
+          "per_point": {
+            "p.orders": {
+              "requests_total": 640,
+              "forwarded": 640,
+              "throttled_429": 0,
+              "slow_forwarded": 42,
+              "upstream_errors": 0,
+              "affected_requests": 42,
+              "latency_p95_ms_final": 132.736
+            },
+            "p.catalog": {
+              "requests_total": 673,
+              "forwarded": 673,
+              "throttled_429": 0,
+              "slow_forwarded": 29,
+              "upstream_errors": 0,
+              "affected_requests": 29,
+              "latency_p95_ms_final": 110.304
+            },
+            "p.search": {
+              "requests_total": 602,
+              "forwarded": 601,
+              "throttled_429": 0,
+              "slow_forwarded": 41,
+              "upstream_errors": 0,
+              "affected_requests": 41,
+              "latency_p95_ms_final": 149.125
+            }
+          }
+        },
+        "protection": {
+          "signal_delay_configured_ms": 1500.0,
+          "timeline": [
+            {
+              "point": "p.orders",
+              "signal_id": "drill-20261204-102328-sequential-protect-p.orders-1",
+              "emit_epoch_ms": 1796351040760,
+              "relay_recv_epoch_ms": 1796351040760,
+              "relay_forward_start_epoch_ms": 1796351042260,
+              "load_acted_epoch_ms": 1796351042261,
+              "configured_delay_ms": 1500.0,
+              "relay_channel_delay_ms": 1500,
+              "end_to_end_protect_latency_ms": 1501,
+              "relay_error": null
+            },
+            {
+              "point": "p.catalog",
+              "signal_id": "drill-20261204-102328-sequential-protect-p.catalog-2",
+              "emit_epoch_ms": 1796351042570,
+              "relay_recv_epoch_ms": 1796351042570,
+              "relay_forward_start_epoch_ms": 1796351044071,
+              "load_acted_epoch_ms": 1796351044071,
+              "configured_delay_ms": 1500.0,
+              "relay_channel_delay_ms": 1501,
+              "end_to_end_protect_latency_ms": 1501,
+              "relay_error": null
+            },
+            {
+              "point": "p.search",
+              "signal_id": "drill-20261204-102328-sequential-protect-p.search-3",
+              "emit_epoch_ms": 1796351043174,
+              "relay_recv_epoch_ms": 1796351043175,
+              "relay_forward_start_epoch_ms": 1796351044675,
+              "load_acted_epoch_ms": 1796351044676,
+              "configured_delay_ms": 1500.0,
+              "relay_channel_delay_ms": 1500,
+              "end_to_end_protect_latency_ms": 1502,
+              "relay_error": null
+            }
+          ],
+          "total_shed_requests": 3348
+        },
+        "recovery": {
+          "complete": true,
+          "ratios_at_confirm": {
+            "p.orders": 0.994,
+            "p.catalog": 1.039,
+            "p.search": 0.994
+          },
+          "final_lease_count": 0,
+          "final_points": 0
+        },
+        "injections": [
+          {
+            "id": "inj-A",
+            "scenario": "S1-order-core",
+            "point": "p.orders",
+            "requested_rate_rps": 70.0,
+            "requested_delay_ms": 0.0,
+            "effective_after": {
+              "point": "p.orders",
+              "rate_rps": 70.0,
+              "burst": 16,
+              "delay_ms": 0.0,
+              "lease_ids": [
+                "drill-20261204-102328-sequential-inj-A"
+              ]
+            },
+            "acquire_call_ms": 0.97,
+            "release_call_ms": 2.12
+          },
+          {
+            "id": "inj-B",
+            "scenario": "S2-order-shared",
+            "point": "p.orders",
+            "requested_rate_rps": 30.0,
+            "requested_delay_ms": 80.0,
+            "effective_after": {
+              "point": "p.orders",
+              "rate_rps": 30.0,
+              "burst": 6,
+              "delay_ms": 80.0,
+              "lease_ids": [
+                "drill-20261204-102328-sequential-inj-A",
+                "drill-20261204-102328-sequential-inj-B"
+              ]
+            },
+            "acquire_call_ms": 0.92,
+            "release_call_ms": 2.1
+          },
+          {
+            "id": "inj-C",
+            "scenario": "S3-catalog",
+            "point": "p.catalog",
+            "requested_rate_rps": 45.0,
+            "requested_delay_ms": 0.0,
+            "effective_after": {
+              "point": "p.catalog",
+              "rate_rps": 45.0,
+              "burst": 10,
+              "delay_ms": 0.0,
+              "lease_ids": [
+                "drill-20261204-102328-sequential-inj-C"
+              ]
+            },
+            "acquire_call_ms": 0.72,
+            "release_call_ms": 2.07
+          },
+          {
+            "id": "inj-D",
+            "scenario": "S4-search",
+            "point": "p.search",
+            "requested_rate_rps": 20.0,
+            "requested_delay_ms": 120.0,
+            "effective_after": {
+              "point": "p.search",
+              "rate_rps": 20.0,
+              "burst": 4,
+              "delay_ms": 120.0,
+              "lease_ids": [
+                "drill-20261204-102328-sequential-inj-D"
+              ]
+            },
+            "acquire_call_ms": 0.77,
+            "release_call_ms": 1.68
+          }
+        ],
+        "checks": {
+          "control_cleared": {
+            "passed": true,
+            "detail": {
+              "lease_count": 0,
+              "stop_to_control_clear_ms": 6.8
+            }
+          },
+          "traffic_recovered": {
+            "passed": true,
+            "detail": {
+              "stop_to_traffic_recover_ms": 411.8,
+              "recovery_ratios": {
+                "p.orders": 0.994,
+                "p.catalog": 1.039,
+                "p.search": 0.994
+              },
+              "timeout_s": 12.0
+            }
+          },
+          "no_upstream_errors": {
+            "passed": true,
+            "detail": {
+              "p.orders": {
+                "requests_total": 640,
+                "forwarded": 640,
+                "throttled_429": 0,
+                "slow_forwarded": 42,
+                "upstream_errors": 0,
+                "affected_requests": 42,
+                "latency_p95_ms_final": 132.736
+              },
+              "p.catalog": {
+                "requests_total": 673,
+                "forwarded": 673,
+                "throttled_429": 0,
+                "slow_forwarded": 29,
+                "upstream_errors": 0,
+                "affected_requests": 29,
+                "latency_p95_ms_final": 110.304
+              },
+              "p.search": {
+                "requests_total": 602,
+                "forwarded": 601,
+                "throttled_429": 0,
+                "slow_forwarded": 41,
+                "upstream_errors": 0,
+                "affected_requests": 41,
+                "latency_p95_ms_final": 149.125
+              }
+            }
+          }
+        },
+        "monitor_sample_count": 59
+      },
+      "finished_epoch_ms": 1796351052275,
+      "_process_returncode": 0
+    },
+    "signal_delay": {
+      "mode": "signal-delay",
+      "session_id": "drill-20261204-102328-signaldelay",
+      "plan": "local-shared-point-parallel-vs-pointwise",
+      "quick": false,
+      "started_epoch_ms": 1796351053316,
+      "events": [
+        {
+          "t_offset_ms": 3421,
+          "type": "signal_trial_done",
+          "configured_delay_ms": 0,
+          "baseline_rps": 179.87,
+          "emit_epoch_ms": 1796351055534,
+          "load_acted_epoch_ms": 1796351055535,
+          "measured_end_to_end_protect_latency_ms": 1,
+          "relay_channel_delay_ms": 0,
+          "requests_entered_before_protect": 20,
+          "forwarded_before_protect": 15,
+          "throttled_before_protect": 0,
+          "shed_after_protect": 194,
+          "protect_acted": true
+        },
+        {
+          "t_offset_ms": 10551,
+          "type": "signal_trial_done",
+          "configured_delay_ms": 1200,
+          "baseline_rps": 179.25,
+          "emit_epoch_ms": 1796351061452,
+          "load_acted_epoch_ms": 1796351062654,
+          "measured_end_to_end_protect_latency_ms": 1202,
+          "relay_channel_delay_ms": 1200,
+          "requests_entered_before_protect": 52,
+          "forwarded_before_protect": 45,
+          "throttled_before_protect": 2,
+          "shed_after_protect": 206,
+          "protect_acted": true
+        }
+      ],
+      "checks": [
+        {
+          "name": "延迟对照: 0ms 配置下保护端到端时延显著小于延迟组",
+          "passed": true,
+          "detail": {
+            "delay0_ms": 1,
+            "delay1200_ms": 1202
+          }
+        },
+        {
+          "name": "延迟对照: 信号延迟确实放大了保护前穿过限速点的真实请求量",
+          "passed": true,
+          "detail": {
+            "requests_delay0": 20,
+            "requests_delay1200": 52
+          }
+        }
+      ],
+      "ok": true,
+      "signal_delay": {
+        "trials": [
+          {
+            "configured_delay_ms": 0,
+            "baseline_rps": 179.87,
+            "emit_epoch_ms": 1796351055534,
+            "load_acted_epoch_ms": 1796351055535,
+            "measured_end_to_end_protect_latency_ms": 1,
+            "relay_channel_delay_ms": 0,
+            "requests_entered_before_protect": 20,
+            "forwarded_before_protect": 15,
+            "throttled_before_protect": 0,
+            "shed_after_protect": 194,
+            "protect_acted": true
+          },
+          {
+            "configured_delay_ms": 1200,
+            "baseline_rps": 179.25,
+            "emit_epoch_ms": 1796351061452,
+            "load_acted_epoch_ms": 1796351062654,
+            "measured_end_to_end_protect_latency_ms": 1202,
+            "relay_channel_delay_ms": 1200,
+            "requests_entered_before_protect": 52,
+            "forwarded_before_protect": 45,
+            "throttled_before_protect": 2,
+            "shed_after_protect": 206,
+            "protect_acted": true
+          }
+        ]
+      },
+      "finished_epoch_ms": 1796351066373,
+      "_process_returncode": 0
+    },
+    "crash": {
+      "phase": "controller-crash",
+      "session_id": "drill-20261204-102328-crash",
+      "exit_code": -9,
+      "crash_at_epoch_ms": 1796351070771,
+      "ttl_ms": 1200,
+      "lease_count": 2,
+      "lease_points": [
+        "p.orders",
+        "p.catalog"
+      ],
+      "crash_to_state_clear_ms": 1228,
+      "recover_epoch_ms": 1796351071999,
+      "traffic_recovered_after_recover": true,
+      "recovery_detail": {
+        "recovered": true,
+        "waited_s": 0.403
+      },
+      "post_recover_state": {
+        "lease_count": 0,
+        "point_count": 0
+      },
+      "checks": [
+        {
+          "name": "控制进程确实被 SIGKILL 终止(exit code -9)",
+          "passed": true,
+          "detail": {
+            "exit_code": -9
+          }
+        },
+        {
+          "name": "掉线后 TTL(1200ms)+后台 sweep 自动清空全部租约",
+          "passed": true,
+          "detail": {
+            "crash_to_state_clear_ms": 1228,
+            "timeout_ms": 8000,
+            "state_trace_tail": [
+              {
+                "elapsed_ms": 824,
+                "lease_count": 2,
+                "point_count": 2
+              },
+              {
+                "elapsed_ms": 925,
+                "lease_count": 2,
+                "point_count": 2
+              },
+              {
+                "elapsed_ms": 1025,
+                "lease_count": 2,
+                "point_count": 2
+              },
+              {
+                "elapsed_ms": 1126,
+                "lease_count": 2,
+                "point_count": 2
+              },
+              {
+                "elapsed_ms": 1228,
+                "lease_count": 0,
+                "point_count": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "显式 recover 后控制面零租约",
+          "passed": true,
+          "detail": {
+            "lease_count": 0,
+            "point_count": 0
+          }
+        },
+        {
+          "name": "恢复后真实流量回到崩溃前基线(≥90%)且无 429 增量",
+          "passed": true,
+          "detail": {
+            "recovery": {
+              "recovered": true,
+              "waited_s": 0.403
+            },
+            "baseline_rps": {
+              "p.orders": 179.34,
+              "p.catalog": 120.48,
+              "p.search": 99.94
+            },
+            "load_routes": {
+              "p.orders": {
+                "breaker_open": false,
+                "ok": 1515,
+                "throttled_429": 4,
+                "shed": 206
+              },
+              "p.catalog": {
+                "breaker_open": false,
+                "ok": 1324,
+                "throttled_429": 3,
+                "shed": 0
+              },
+              "p.search": {
+                "breaker_open": false,
+                "ok": 1313,
+                "throttled_429": 0,
+                "shed": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "verification": {
+      "ok": true,
+      "verified_epoch_ms": 1796351093400,
+      "shaper_url": "http://127.0.0.1:37515",
+      "direct_url": "http://127.0.0.1:41593",
+      "checks": [
+        {
+          "name": "control_state_zero_leases",
+          "passed": true,
+          "detail": {
+            "lease_count": 0,
+            "point_count": 0,
+            "points": {
+              "p.catalog": {
+                "effective": null,
+                "lease_count": 0,
+                "leases": []
+              },
+              "p.orders": {
+                "effective": null,
+                "lease_count": 0,
+                "leases": []
+              },
+              "p.search": {
+                "effective": null,
+                "lease_count": 0,
+                "leases": []
+              }
+            }
+          }
+        },
+        {
+          "name": "burst_no_residual_limit:p.orders",
+          "passed": true,
+          "detail": {
+            "requests": 96,
+            "ok_2xx": 96,
+            "rate_limited_429": 0,
+            "connection_errors": 0,
+            "wall_s": 2.052,
+            "rps": 46.8,
+            "latency_p95_ms": 1217.68
+          }
+        },
+        {
+          "name": "sustained_throughput_baseline:p.orders",
+          "passed": true,
+          "detail": {
+            "ok_rps": 563.7,
+            "min_required": 150.0,
+            "throttled": 0,
+            "latency_p95_ms": 13.55
+          }
+        },
+        {
+          "name": "proxy_overhead_vs_direct:p.orders",
+          "passed": true,
+          "detail": {
+            "shaper_wall_s": 2.052,
+            "direct_wall_s": 2.084,
+            "wall_ratio": 0.98,
+            "max_allowed": 3.0,
+            "direct_statuses": {
+              "200": 96
+            }
+          }
+        },
+        {
+          "name": "burst_no_residual_limit:p.catalog",
+          "passed": true,
+          "detail": {
+            "requests": 96,
+            "ok_2xx": 96,
+            "rate_limited_429": 0,
+            "connection_errors": 0,
+            "wall_s": 2.05,
+            "rps": 46.8,
+            "latency_p95_ms": 1036.52
+          }
+        },
+        {
+          "name": "sustained_throughput_baseline:p.catalog",
+          "passed": true,
+          "detail": {
+            "ok_rps": 538.6,
+            "min_required": 150.0,
+            "throttled": 0,
+            "latency_p95_ms": 10.63
+          }
+        },
+        {
+          "name": "proxy_overhead_vs_direct:p.catalog",
+          "passed": true,
+          "detail": {
+            "shaper_wall_s": 2.05,
+            "direct_wall_s": 1.268,
+            "wall_ratio": 1.62,
+            "max_allowed": 3.0,
+            "direct_statuses": {
+              "200": 96
+            }
+          }
+        },
+        {
+          "name": "burst_no_residual_limit:p.search",
+          "passed": true,
+          "detail": {
+            "requests": 96,
+            "ok_2xx": 96,
+            "rate_limited_429": 0,
+            "connection_errors": 0,
+            "wall_s": 2.056,
+            "rps": 46.7,
+            "latency_p95_ms": 1031.59
+          }
+        },
+        {
+          "name": "sustained_throughput_baseline:p.search",
+          "passed": true,
+          "detail": {
+            "ok_rps": 542.8,
+            "min_required": 150.0,
+            "throttled": 0,
+            "latency_p95_ms": 8.1
+          }
+        },
+        {
+          "name": "proxy_overhead_vs_direct:p.search",
+          "passed": true,
+          "detail": {
+            "shaper_wall_s": 2.056,
+            "direct_wall_s": 1.239,
+            "wall_ratio": 1.66,
+            "max_allowed": 3.0,
+            "direct_statuses": {
+              "200": 96
+            }
+          }
+        }
+      ],
+      "routes": [
+        {
+          "point": "p.orders",
+          "path": "/orders",
+          "burst": {
+            "kind": "burst",
+            "target": "http://127.0.0.1:37515",
+            "path": "/orders",
+            "requests": 96,
+            "concurrency": 24,
+            "ok_2xx": 96,
+            "rate_limited_429": 0,
+            "http_other": 0,
+            "connection_errors": 0,
+            "wall_s": 2.052,
+            "rps": 46.8,
+            "latency_p50_ms": 10.3,
+            "latency_p95_ms": 1217.68,
+            "latency_max_ms": 2043.36,
+            "statuses": {
+              "200": 96
+            }
+          },
+          "sustained": {
+            "kind": "sustained",
+            "target": "http://127.0.0.1:37515",
+            "path": "/orders",
+            "duration_s": 2.5,
+            "workers": 8,
+            "requests": 1961,
+            "ok": 1961,
+            "throttled": 0,
+            "other": 0,
+            "errors": 0,
+            "rps": 563.7,
+            "ok_rps": 563.7,
+            "latency_p50_ms": 4.91,
+            "latency_p95_ms": 13.55
+          },
+          "direct_burst": {
+            "kind": "burst",
+            "target": "http://127.0.0.1:41593",
+            "path": "/orders",
+            "requests": 96,
+            "concurrency": 24,
+            "ok_2xx": 96,
+            "rate_limited_429": 0,
+            "http_other": 0,
+            "connection_errors": 0,
+            "wall_s": 2.084,
+            "rps": 46.1,
+            "latency_p50_ms": 6.08,
+            "latency_p95_ms": 1038.46,
+            "latency_max_ms": 2060.21,
+            "statuses": {
+              "200": 96
+            }
+          },
+          "burst_wall_ratio_vs_direct": 0.98
+        },
+        {
+          "point": "p.catalog",
+          "path": "/catalog",
+          "burst": {
+            "kind": "burst",
+            "target": "http://127.0.0.1:37515",
+            "path": "/catalog",
+            "requests": 96,
+            "concurrency": 24,
+            "ok_2xx": 96,
+            "rate_limited_429": 0,
+            "http_other": 0,
+            "connection_errors": 0,
+            "wall_s": 2.05,
+            "rps": 46.8,
+            "latency_p50_ms": 9.91,
+            "latency_p95_ms": 1036.52,
+            "latency_max_ms": 2043.12,
+            "statuses": {
+              "200": 96
+            }
+          },
+          "sustained": {
+            "kind": "sustained",
+            "target": "http://127.0.0.1:37515",
+            "path": "/catalog",
+            "duration_s": 2.5,
+            "workers": 8,
+            "requests": 1809,
+            "ok": 1809,
+            "throttled": 0,
+            "other": 0,
+            "errors": 0,
+            "rps": 538.6,
+            "ok_rps": 538.6,
+            "latency_p50_ms": 4.46,
+            "latency_p95_ms": 10.63
+          },
+          "direct_burst": {
+            "kind": "burst",
+            "target": "http://127.0.0.1:41593",
+            "path": "/catalog",
+            "requests": 96,
+            "concurrency": 24,
+            "ok_2xx": 96,
+            "rate_limited_429": 0,
+            "http_other": 0,
+            "connection_errors": 0,
+            "wall_s": 1.268,
+            "rps": 75.7,
+            "latency_p50_ms": 5.94,
+            "latency_p95_ms": 1018.53,
+            "latency_max_ms": 1248.99,
+            "statuses": {
+              "200": 96
+            }
+          },
+          "burst_wall_ratio_vs_direct": 1.62
+        },
+        {
+          "point": "p.search",
+          "path": "/search",
+          "burst": {
+            "kind": "burst",
+            "target": "http://127.0.0.1:37515",
+            "path": "/search",
+            "requests": 96,
+            "concurrency": 24,
+            "ok_2xx": 96,
+            "rate_limited_429": 0,
+            "http_other": 0,
+            "connection_errors": 0,
+            "wall_s": 2.056,
+            "rps": 46.7,
+            "latency_p50_ms": 9.01,
+            "latency_p95_ms": 1031.59,
+            "latency_max_ms": 2046.48,
+            "statuses": {
+              "200": 96
+            }
+          },
+          "sustained": {
+            "kind": "sustained",
+            "target": "http://127.0.0.1:37515",
+            "path": "/search",
+            "duration_s": 2.5,
+            "workers": 8,
+            "requests": 1841,
+            "ok": 1841,
+            "throttled": 0,
+            "other": 0,
+            "errors": 0,
+            "rps": 542.8,
+            "ok_rps": 542.8,
+            "latency_p50_ms": 3.99,
+            "latency_p95_ms": 8.1
+          },
+          "direct_burst": {
+            "kind": "burst",
+            "target": "http://127.0.0.1:41593",
+            "path": "/search",
+            "requests": 96,
+            "concurrency": 24,
+            "ok_2xx": 96,
+            "rate_limited_429": 0,
+            "http_other": 0,
+            "connection_errors": 0,
+            "wall_s": 1.239,
+            "rps": 77.5,
+            "latency_p50_ms": 5.82,
+            "latency_p95_ms": 1032.77,
+            "latency_max_ms": 1228.1,
+            "statuses": {
+              "200": 96
+            }
+          },
+          "burst_wall_ratio_vs_direct": 1.66
+        }
+      ],
+      "residual_limits": [],
+      "conclusion": "未发现残留限制: 控制面租约为 0, 真实突发/持续流量全部正常放行"
+    }
+  },
+  "overall_ok": true,
+  "topology": {
+    "run_dir": "/workspace/results/runs/20261204-102328-76773",
+    "dep_url": "http://127.0.0.1:41593",
+    "shaper_url": "http://127.0.0.1:37515",
+    "load_url": "http://127.0.0.1:37317",
+    "relay_url": "http://127.0.0.1:34739",
+    "pids": {
+      "dep": 76774,
+      "shaper": 76777,
+      "load": 76781,
+      "relay": 76825
+    },
+    "ports": {
+      "dep": 41593,
+      "shaper": 37515,
+      "load": 37317,
+      "relay": 34739
+    }
+  },
+  "teardown": {
+    "leftover_roles": [],
+    "ports_listening_after_stop": {
+      "dep": false,
+      "shaper": false,
+      "load": false,
+      "relay": false
+    },
+    "clean": true
+  },
+  "comparison_rows": [
+    {
+      "metric": "注入编排耗时(首租约→末租约生效)",
+      "parallel": 4.5,
+      "sequential": 2703.8,
+      "unit": "ms",
+      "better": ""
+    },
+    {
+      "metric": "注入开始→停止指令",
+      "parallel": 9004.7,
+      "sequential": 11704.1,
+      "unit": "ms",
+      "better": ""
+    },
+    {
+      "metric": "峰值同时受限点数",
+      "parallel": 3,
+      "sequential": 3,
+      "unit": "个",
+      "better": ""
+    },
+    {
+      "metric": "限速点·秒足迹(各点租约区间并集)",
+      "parallel": 27.02,
+      "sequential": 30.62,
+      "unit": "点·秒",
+      "better": ""
+    },
+    {
+      "metric": "受影响请求数(429 + 慢转发)",
+      "parallel": 113,
+      "sequential": 112,
+      "unit": "次",
+      "better": ""
+    },
+    {
+      "metric": "良好吞吐降级面积(累计亏空)",
+      "parallel": 3362.6,
+      "sequential": 3970.6,
+      "unit": "req·s",
+      "better": ""
+    },
+    {
+      "metric": "单位时间降级亏空(归一化)",
+      "parallel": 373.6,
+      "sequential": 336.5,
+      "unit": "req/s",
+      "better": ""
+    },
+    {
+      "metric": "峰值良好吞吐跌幅",
+      "parallel": 100.0,
+      "sequential": 100.0,
+      "unit": "%",
+      "better": ""
+    },
+    {
+      "metric": "保护信号最大端到端时延(含延迟中继)",
+      "parallel": 1501,
+      "sequential": 1502,
+      "unit": "ms"
+    },
+    {
+      "metric": "保护本地短路(shed)请求数",
+      "parallel": 2776,
+      "sequential": 3348,
+      "unit": "次",
+      "better": ""
+    },
+    {
+      "metric": "停止→控制面租约清空",
+      "parallel": 8.1,
+      "sequential": 6.8,
+      "unit": "ms",
+      "better": ""
+    },
+    {
+      "metric": "停止→真实流量恢复基线",
+      "parallel": 412.4,
+      "sequential": 411.8,
+      "unit": "ms",
+      "better": ""
+    },
+    {
+      "metric": "恢复完整性(租约清零+流量回基线)",
+      "parallel": true,
+      "sequential": true,
+      "unit": "",
+      "better": "both"
+    },
+    {
+      "metric": "控制器自检全部通过",
+      "parallel": true,
+      "sequential": true,
+      "unit": "",
+      "better": "both"
+    }
+  ],
+  "phase_ok": {
+    "shared_check": true,
+    "parallel": true,
+    "sequential": true,
+    "signal_delay": true,
+    "crash": true,
+    "verification": true,
+    "teardown": true
+  }
+}

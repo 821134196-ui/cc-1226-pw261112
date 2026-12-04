@@ -1,0 +1,72 @@
+{
+  "name": "local-shared-point-parallel-vs-pointwise",
+  "description": "只控制本地测试进程的故障演练: 共享限速点引用计数、保护信号延迟、控制进程掉线、并行 vs 逐项注入对照、真实流量残留验证。",
+  "topology": {
+    "host": "127.0.0.1",
+    "dep_base_latency_ms": 2,
+    "shaper_queue_timeout_ms": 500,
+    "slow_threshold_ms": 120
+  },
+  "points": [
+    {"point": "p.orders", "path": "/orders", "dep_endpoint": "/orders"},
+    {"point": "p.catalog", "path": "/catalog", "dep_endpoint": "/catalog"},
+    {"point": "p.search", "path": "/search", "dep_endpoint": "/search"}
+  ],
+  "load": {
+    "routes": [
+      {"point": "p.orders", "path": "/orders", "offered_rps": 180, "workers": 6},
+      {"point": "p.catalog", "path": "/catalog", "offered_rps": 120, "workers": 5},
+      {"point": "p.search", "path": "/search", "offered_rps": 100, "workers": 4}
+    ]
+  },
+  "timing": {
+    "baseline_ms": 2500,
+    "sample_ms": 200,
+    "campaign_hold_ms": 9000,
+    "stagger_ms": 900,
+    "recover_timeout_ms": 12000,
+    "heartbeat_ms": 4000,
+    "shared": {
+      "baseline_ms": 1500,
+      "settle_ms": 1200,
+      "measure_ms": 2000
+    },
+    "signal_trial": {
+      "baseline_ms": 1500,
+      "protect_timeout_ms": 8000,
+      "recover_ms": 2500,
+      "delay_a_ms": 0,
+      "delay_b_ms": 1200
+    },
+    "crash": {
+      "pre_crash_ms": 1600,
+      "ttl_ms": 1200,
+      "heartbeat_ms": 400,
+      "clear_timeout_ms": 8000
+    }
+  },
+  "protect": {
+    "rps_ratio": 0.6,
+    "confirm_samples": 2
+  },
+  "campaign": {
+    "signal_delay_ms": 1500,
+    "injections": [
+      {"id": "inj-A", "scenario": "S1-order-core", "point": "p.orders", "rate_rps": 70, "burst": 16, "delay_ms": 0},
+      {"id": "inj-B", "scenario": "S2-order-shared", "point": "p.orders", "rate_rps": 30, "burst": 6, "delay_ms": 80},
+      {"id": "inj-C", "scenario": "S3-catalog", "point": "p.catalog", "rate_rps": 45, "burst": 10, "delay_ms": 0},
+      {"id": "inj-D", "scenario": "S4-search", "point": "p.search", "rate_rps": 20, "burst": 4, "delay_ms": 120}
+    ]
+  },
+  "shared_check": {
+    "lease_a": {"id": "shared-A", "point": "p.orders", "rate_rps": 80, "burst": 16, "delay_ms": 0},
+    "lease_b": {"id": "shared-B", "point": "p.orders", "rate_rps": 30, "burst": 6, "delay_ms": 80}
+  },
+  "signal_delay_probe": {
+    "id": "signal-probe",
+    "point": "p.orders",
+    "rate_rps": 25,
+    "burst": 5,
+    "delay_ms": 0
+  }
+}
